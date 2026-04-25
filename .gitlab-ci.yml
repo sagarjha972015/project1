@@ -7,16 +7,13 @@ image:
 variables:
   TF_VAR_gitlab_token: ${GITLAB_ACCESS_TOKEN}
   AWS_ACCESS_KEY_ID: ${MY_AWS_KEY}
-  AWS_SECRET_ACCESS_KEY : ${MY_AWS_ACCESS_KEY}
+  AWS_SECRET_ACCESS_KEY: ${MY_AWS_ACCESS_KEY}
   AWS_DEFAULT_REGION: "ap-south-1"
 
 cache:
   paths:
-    - .terraform
+    - environments/dev/.terraform
 
-before_script:
-  - terraform --version
-  - terraform -chdir=environents/dev init -backend-config="tfstate.config"
 stages:
   - validate
   - plan
@@ -26,28 +23,34 @@ stages:
 validate:
   stage: validate
   script:
-    - terraform validate
+    - terraform -chdir=environments/dev init
+    - terraform -chdir=environments/dev validate
 
 plan:
   stage: plan
   script:
-    - terraform plan -out="planfile"
-  dependencies:
-    - validate
+    - terraform -chdir=environments/dev init
+    - terraform -chdir=environments/dev plan -out=planfile
   artifacts:
     paths:
-      - planfile
+      - environments/dev/planfile
+      - environments/dev/terraform.tfstate
+      - environments/dev/.terraform.lock.hcl
 
 apply:
   stage: apply
   script:
-    - terraform apply -input=false "planfile"
+    - terraform -chdir=environments/dev init
+    - terraform -chdir=environments/dev apply -input=false planfile
   dependencies:
     - plan
   when: manual
 
-destroy: 
+destroy:
   stage: destroy
   script:
-    - terraform destroy --auto-approve
-  when: manual 
+    - terraform -chdir=environments/dev init
+    - terraform -chdir=environments/dev destroy --auto-approve
+  dependencies:
+    - apply
+  when: manual
