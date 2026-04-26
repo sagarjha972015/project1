@@ -10,9 +10,8 @@ variables:
   AWS_SECRET_ACCESS_KEY: ${MY_AWS_ACCESS_KEY}
   AWS_DEFAULT_REGION: "ap-south-1"
 
-cache:
-  paths:
-    - environments/dev/.terraform
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
 
 stages:
   - validate
@@ -20,37 +19,42 @@ stages:
   - apply
   - destroy
 
+# 🔹 Common before_script
+before_script:
+  - cd environments/dev
+
+# 🔹 Validate
 validate:
   stage: validate
   script:
-    - terraform -chdir=environments/dev init
-    - terraform -chdir=environments/dev validate
+    - terraform init -backend=true
+    - terraform validate
 
+# 🔹 Plan
 plan:
   stage: plan
   script:
-    - terraform -chdir=environments/dev init
-    - terraform -chdir=environments/dev plan -out=planfile
+    - terraform init -backend=true
+    - terraform plan -out=tfplan
   artifacts:
     paths:
-      - environments/dev/planfile
-      - environments/dev/terraform.tfstate
-      - environments/dev/.terraform.lock.hcl
+      - environments/dev/tfplan
+    expire_in: 1 hour
 
+# 🔹 Apply
 apply:
   stage: apply
   script:
-    - terraform -chdir=environments/dev init
-    - terraform -chdir=environments/dev apply -input=false planfile
+    - terraform init -backend=true
+    - terraform apply -auto-approve tfplan
   dependencies:
     - plan
   when: manual
 
+# 🔹 Destroy
 destroy:
   stage: destroy
   script:
-    - terraform -chdir=environments/dev init
-    - terraform -chdir=environments/dev destroy --auto-approve
-  dependencies:
-    - apply
+    - terraform init -backend=true
+    - terraform destroy -auto-approve
   when: manual
