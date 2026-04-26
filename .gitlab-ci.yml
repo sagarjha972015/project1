@@ -40,6 +40,7 @@ plan:
 apply:
   stage: apply
   script:
+    - terraform -chdir=environments/dev init
     - terraform -chdir=environments/dev apply tfplan
   dependencies:
     - plan
@@ -53,3 +54,5 @@ destroy:
     - terraform -chdir=environments/dev init
     - terraform -chdir=environments/dev destroy -auto-approve
   when: manual
+
+
