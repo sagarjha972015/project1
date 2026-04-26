@@ -21,14 +21,17 @@ before_script:
 validate:
   stage: validate
   script:
-    - terraform init -backend=true
-    - terraform validate
+    - terraform -chdir=environments/dev init -backend=true
+    - terraform -chdir=environments/dev validate
   when: manual
 
 plan:
   stage: plan
   script:
-    - terraform init
-    - terraform plan -out=tfplan
+    - terraform -chdir=environments/dev init
+    - terraform -chdir=environments/dev plan -out=tfplan
+  artifacts:
+    paths:
+      - environments/dev/tfplan
   when: manual
 
