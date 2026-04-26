@@ -11,6 +11,7 @@ variables:
 
 stages:
   - validate
+  - plan
 
 # 🔹 Common before_script
 before_script:
@@ -23,3 +24,11 @@ validate:
     - terraform init -backend=true
     - terraform validate
   when: manual
+
+plan:
+  stage: plan
+  script:
+    - terraform init
+    - terraform plan -out=tfplan
+  when: manual
+
