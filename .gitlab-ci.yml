@@ -5,23 +5,16 @@ image:
     - 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'
 
 variables:
-  TF_VAR_gitlab_token: ${GITLAB_ACCESS_TOKEN}
   AWS_ACCESS_KEY_ID: ${MY_AWS_KEY}
   AWS_SECRET_ACCESS_KEY: ${MY_AWS_ACCESS_KEY}
   AWS_DEFAULT_REGION: "ap-south-1"
 
-  TF_IN_AUTOMATION: "true"
-  TF_INPUT: "false"
-
 stages:
   - validate
-  - plan
-  - apply
-  - destroy
 
 # 🔹 Common before_script
 before_script:
-  - cd environments/dev
+  - terraform --version
 
 # 🔹 Validate
 validate:
@@ -29,32 +22,4 @@ validate:
   script:
     - terraform init -backend=true
     - terraform validate
-
-# 🔹 Plan
-plan:
-  stage: plan
-  script:
-    - terraform init -backend=true
-    - terraform plan -out=tfplan
-  artifacts:
-    paths:
-      - environments/dev/tfplan
-    expire_in: 1 hour
-
-# 🔹 Apply
-apply:
-  stage: apply
-  script:
-    - terraform init -backend=true
-    - terraform apply -auto-approve tfplan
-  dependencies:
-    - plan
-  when: manual
-
-# 🔹 Destroy
-destroy:
-  stage: destroy
-  script:
-    - terraform init -backend=true
-    - terraform destroy -auto-approve
   when: manual
