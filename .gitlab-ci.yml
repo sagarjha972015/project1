@@ -12,6 +12,8 @@ variables:
 stages:
   - validate
   - plan
+  - apply
+  - destroy
 
 # 🔹 Common before_script
 before_script:
@@ -35,3 +37,19 @@ plan:
       - environments/dev/tfplan
   when: manual
 
+apply:
+  stage: apply
+  script:
+    - terraform -chdir=environments/dev apply tfplan
+  dependencies:
+    - plan
+  when: manual
+
+
+
+destroy:
+  stage: destroy
+  script:
+    - terraform -chdir=environments/dev init
+    - terraform -chdir=environments/dev destroy -auto-approve
+  when: manual
